@@ -2,6 +2,7 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { TaskListScreen } from '../screens/TaskListScreen';
 import { TaskFormScreen } from '../screens/TaskFormScreen';
+import { HeaderUserMenu } from '../components/HeaderUserMenu';
 
 const Stack = createStackNavigator();
 
@@ -14,6 +15,7 @@ export const RootNavigator = () => {
           shadowOpacity: 0,
           borderBottomWidth: 1,
         },
+        headerRight: () => <HeaderUserMenu />,
       }}
     >
       <Stack.Screen

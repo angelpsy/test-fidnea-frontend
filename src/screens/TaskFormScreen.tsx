@@ -10,6 +10,7 @@ import { useDelayedSkeleton } from '../hooks/useDelayedSkeleton';
 import { TaskFormSkeleton } from '../components/TaskFormSkeleton';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { TASK_STATUS_OPTIONS } from '../utils/taskUtils';
+import { useAuth } from '../context/AuthContext';
 
 const taskSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100),
@@ -24,6 +25,8 @@ export const TaskFormScreen = () => {
   const route = useRoute<any>();
   const taskId = route.params?.taskId;
   const isEditing = !!taskId;
+  const { user } = useAuth();
+  const canEdit = !!user;
 
   const { data: initialData, isLoading } = useTask(taskId);
   const createTask = useCreateTask();
@@ -82,6 +85,7 @@ export const TaskFormScreen = () => {
                 value={value}
                 error={!!errors.title}
                 mode="outlined"
+                disabled={!canEdit}
                 className="bg-white dark:bg-slate-800"
               />
               <HelperText type="error" visible={!!errors.title}>
@@ -107,6 +111,7 @@ export const TaskFormScreen = () => {
                 numberOfLines={4}
                 error={!!errors.description}
                 mode="outlined"
+                disabled={!canEdit}
                 className="bg-white dark:bg-slate-800"
               />
               <HelperText type="error" visible={!!errors.description}>
@@ -126,21 +131,23 @@ export const TaskFormScreen = () => {
             <SegmentedButtons
               value={value}
               onValueChange={onChange}
-              buttons={TASK_STATUS_OPTIONS}
+              buttons={TASK_STATUS_OPTIONS.map(opt => ({ ...opt, disabled: !canEdit }))}
             />
           )}
         />
       </View>
 
-      <Button
-        mode="contained"
-        onPress={handleSubmit(onSubmit)}
-        loading={isSubmitting}
-        disabled={isSubmitting}
-        className="py-1 bg-indigo-600"
-      >
-        {isEditing ? 'Update Task' : 'Create Task'}
-      </Button>
+      {canEdit && (
+        <Button
+          mode="contained"
+          onPress={handleSubmit(onSubmit)}
+          loading={isSubmitting}
+          disabled={isSubmitting}
+          className="py-1 bg-indigo-600"
+        >
+          {isEditing ? 'Update Task' : 'Create Task'}
+        </Button>
+      )}
     </ScrollView>
   );
 };

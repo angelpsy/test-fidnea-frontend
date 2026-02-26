@@ -7,9 +7,11 @@ import { TaskCard } from '../components/TaskCard';
 import { CustomSearchBar } from '../components/CustomSearchBar';
 import { Plus } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useAuth } from '../context/AuthContext';
 
 export const TaskListScreen = () => {
   const navigation = useNavigation<any>();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
   const { data: tasks, isLoading, refetch } = useTasks({ title: debouncedSearch });
@@ -71,11 +73,13 @@ export const TaskListScreen = () => {
         />
       )}
 
-      <FAB
-        icon={() => <Plus color="white" />}
-        className="absolute bottom-6 right-6 bg-indigo-600"
-        onPress={() => navigation.navigate('TaskForm')}
-      />
+      {user && (
+        <FAB
+          icon={() => <Plus color="white" />}
+          className="absolute bottom-6 right-6 bg-indigo-600"
+          onPress={() => navigation.navigate('TaskForm')}
+        />
+      )}
     </View>
   );
 };

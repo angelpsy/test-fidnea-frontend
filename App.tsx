@@ -7,6 +7,9 @@ import { ThemeProvider } from './src/theme/ThemeProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+import { AuthProvider } from './src/context/AuthContext';
+import { AuthModal } from './src/components/AuthModal';
+
 const queryClient = new QueryClient();
 
 export default function App() {
@@ -15,8 +18,11 @@ export default function App() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
-            <RootNavigator />
-            <StatusBar style="auto" />
+            <AuthProvider>
+              <RootNavigator />
+              <AuthModal />
+              <StatusBar style="auto" />
+            </AuthProvider>
           </ThemeProvider>
         </QueryClientProvider>
       </GestureHandlerRootView>
