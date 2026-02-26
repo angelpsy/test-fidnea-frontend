@@ -1,10 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
+import { Menu, Divider } from 'react-native-paper';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, User as UserIcon } from 'lucide-react-native';
 
 export const HeaderUserMenu = () => {
   const { user, showAuthModal, logout } = useAuth();
+  const [visible, setVisible] = useState(false);
+
+  const openMenu = () => setVisible(true);
+  const closeMenu = () => setVisible(false);
+
+  const handleLogout = () => {
+    closeMenu();
+    logout();
+  };
 
   if (!user) {
     return (
@@ -15,14 +25,29 @@ export const HeaderUserMenu = () => {
   }
 
   return (
-    <View className="flex-row items-center px-4 space-x-3">
-      <View className="flex-row items-center space-x-1">
-        <UserIcon size={16} color="#64748b" />
-        <Text className="text-slate-600 text-sm hidden sm:flex">{user.email}</Text>
-      </View>
-      <TouchableOpacity onPress={logout} className="p-2">
-        <LogOut size={20} color="#ef4444" />
-      </TouchableOpacity>
+    <View className="flex-row items-center px-2 mr-2">
+      <Menu
+        visible={visible}
+        onDismiss={closeMenu}
+        anchor={
+          <TouchableOpacity onPress={openMenu} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full">
+            <UserIcon size={20} color="#64748b" />
+          </TouchableOpacity>
+        }
+      >
+        <Menu.Item
+          title={user.email}
+          titleStyle={{ color: '#64748b', fontSize: 14 }}
+          onPress={() => { }}
+        />
+        <Divider />
+        <Menu.Item
+          onPress={handleLogout}
+          title="Logout"
+          leadingIcon={() => <LogOut size={18} color="#ef4444" />}
+          titleStyle={{ color: '#ef4444' }}
+        />
+      </Menu>
     </View>
   );
 };

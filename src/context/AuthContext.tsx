@@ -1,23 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { jwtDecode } from 'jwt-decode';
-import api from '../services/api';
-
-interface User {
-  id: string;
-  email: string;
-}
-
-interface AuthContextType {
-  user: User | null;
-  accessToken: string | null;
-  isAuthModalVisible: boolean;
-  isLoading: boolean;
-  login: (access: string, refresh: string) => Promise<void>;
-  logout: () => Promise<void>;
-  showAuthModal: () => void;
-  hideAuthModal: () => void;
-}
+import { setToken, getToken, deleteToken } from '../utils/tokenStorage';
+import { User, AuthContextType } from '../types/auth';
+import { usersApi } from '../services/users.api';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -30,19 +14,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const loadTokens = async () => {
       try {
-        const storedAccess = await SecureStore.getItemAsync('accessToken');
-        const storedRefresh = await SecureStore.getItemAsync('refreshToken');
+        const storedAccess = await getToken('accessToken');
+        const storedRefresh = await getToken('refreshToken');
         if (storedAccess && storedRefresh) {
           setAccessToken(storedAccess);
           try {
-            // Fetch current user details since token parsing might only give ID.
-            const response = await api.get('/users/current', {
-              headers: { Authorization: `Bearer ${storedAccess}` },
-            });
-            setUser(response.data);
+            const user = await usersApi.getCurrent();
+            setUser(user);
           } catch (error) {
-            // If failed (e.g., token expired), interceptor might try to refresh it
-            // Assuming interceptor handles it, but if it ultimately fails, user state remains null
             console.log('Failed to fetch user initially');
           }
         }
@@ -57,24 +36,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = async (access: string, refresh: string) => {
-    await SecureStore.setItemAsync('accessToken', access);
-    await SecureStore.setItemAsync('refreshToken', refresh);
+    await setToken('accessToken', access);
+    await setToken('refreshToken', refresh);
     setAccessToken(access);
 
-    // Attempt fetching user after successful login
     try {
-      const response = await api.get('/users/current', {
-        headers: { Authorization: `Bearer ${access}` },
-      });
-      setUser(response.data);
+      const user = await usersApi.getCurrent();
+      setUser(user);
     } catch (e) {
       console.error('Failed fetching user profile after login', e);
     }
   };
 
   const logout = async () => {
-    await SecureStore.deleteItemAsync('accessToken');
-    await SecureStore.deleteItemAsync('refreshToken');
+    await deleteToken('accessToken');
+    await deleteToken('refreshToken');
     setAccessToken(null);
     setUser(null);
   };

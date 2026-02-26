@@ -4,6 +4,7 @@ import { Card, Text, IconButton, Chip } from 'react-native-paper';
 import { Task } from '../types/task';
 import { Trash2, Edit } from 'lucide-react-native';
 import { getStatusColor, getStatusText } from '../utils/taskUtils';
+import { useAuth } from '../context/AuthContext';
 
 interface TaskCardProps {
   task: Task;
@@ -13,6 +14,9 @@ interface TaskCardProps {
 }
 
 export const TaskCard = ({ task, onEdit, onDelete, onPress }: TaskCardProps) => {
+  const { user } = useAuth();
+  const canEdit = !!user;
+
   return (
     <Card
       className="bg-white dark:bg-slate-800 border-l-4"
@@ -39,18 +43,22 @@ export const TaskCard = ({ task, onEdit, onDelete, onPress }: TaskCardProps) => 
             )}
           </View>
           <View className="flex-row items-center">
-            <IconButton
-              icon={() => <Edit size={18} color="#94a3b8" />}
-              onPress={() => onEdit(task)}
-              size={24}
-              style={{ margin: 0, padding: 0 }}
-            />
-            <IconButton
-              icon={() => <Trash2 size={18} color="#ef4444" />}
-              onPress={() => onDelete(task.id)}
-              size={24}
-              style={{ margin: 0, padding: 0 }}
-            />
+            {canEdit && (
+              <>
+                <IconButton
+                  icon={() => <Edit size={18} color="#94a3b8" />}
+                  onPress={() => onEdit(task)}
+                  size={24}
+                  style={{ margin: 0, padding: 0 }}
+                />
+                <IconButton
+                  icon={() => <Trash2 size={18} color="#ef4444" />}
+                  onPress={() => onDelete(task.id)}
+                  size={24}
+                  style={{ margin: 0, padding: 0 }}
+                />
+              </>
+            )}
           </View>
         </View>
 
