@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { Card, Text, IconButton, Chip } from 'react-native-paper';
-import { Task, TaskStatus } from '../types/task';
+import { Task } from '../types/task';
 import { Trash2, Edit } from 'lucide-react-native';
 import { getStatusColor, getStatusText } from '../utils/taskUtils';
 

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tasksApi } from '../services/tasks.api';
-import { Task, TasksFilter, CreateTaskInput, UpdateTaskInput } from '../types/task';
+import { TasksFilter, UpdateTaskInput } from '../types/task';
 
 export const useTasks = (filter?: TasksFilter) => {
   return useQuery({

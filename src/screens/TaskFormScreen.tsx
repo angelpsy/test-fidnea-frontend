@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { View, ScrollView, Animated } from 'react-native';
-import { TextInput, Button, SegmentedButtons, HelperText, useTheme, Text } from 'react-native-paper';
+import { TextInput, Button, SegmentedButtons, HelperText, Text } from 'react-native-paper';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { TaskStatus } from '../types/task';
@@ -20,7 +20,6 @@ const taskSchema = z.object({
 type TaskFormData = z.infer<typeof taskSchema>;
 
 export const TaskFormScreen = () => {
-  const theme = useTheme();
   const navigation = useNavigation();
   const route = useRoute<any>();
   const taskId = route.params?.taskId;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, FlatList, RefreshControl, Alert } from 'react-native';
-import { FAB, Searchbar, Text, ActivityIndicator } from 'react-native-paper';
+import { FAB, Text, ActivityIndicator } from 'react-native-paper';
 import { useTasks, useDeleteTask } from '../hooks/useTasks';
 import { useDebounce } from '../hooks/useDebounce';
 import { TaskCard } from '../components/TaskCard';

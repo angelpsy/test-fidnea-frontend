@@ -1,5 +1,5 @@
 import api from './api';
-import { Task, TaskStatus, CreateTaskInput, UpdateTaskInput, TasksFilter } from '../types/task';
+import { Task, CreateTaskInput, UpdateTaskInput, TasksFilter } from '../types/task';
 
 export const tasksApi = {
   getAll: async (filter?: TasksFilter): Promise<Task[]> => {
