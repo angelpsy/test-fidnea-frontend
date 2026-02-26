@@ -19,3 +19,10 @@ export const getStatusText = (status: TaskStatus) => {
     default: return status;
   }
 };
+
+export const TASK_STATUS_OPTIONS = [
+  { value: TaskStatus.OPEN, label: 'Open' },
+  { value: TaskStatus.IN_PROGRESS, label: 'Doing' },
+  { value: TaskStatus.COMPLETED, label: 'Done' },
+  { value: TaskStatus.ARCHIVED, label: 'Paused' },
+];

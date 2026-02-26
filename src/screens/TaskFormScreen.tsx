@@ -6,9 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { TaskStatus } from '../types/task';
 import { useCreateTask, useUpdateTask, useTask } from '../hooks/useTasks';
-import { Plus } from 'lucide-react-native';
+import { useDelayedSkeleton } from '../hooks/useDelayedSkeleton';
+import { TaskFormSkeleton } from '../components/TaskFormSkeleton';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { getStatusText } from '../utils/taskUtils';
+import { TASK_STATUS_OPTIONS } from '../utils/taskUtils';
 
 const taskSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100),
@@ -29,42 +30,7 @@ export const TaskFormScreen = () => {
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
 
-  const [showSkeleton, setShowSkeleton] = useState(false);
-  const loadingStartTime = useRef(Date.now());
-  const skeletonTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isSkeletonVisible = useRef(false);
-
-  useEffect(() => {
-    if (isLoading) {
-      loadingStartTime.current = Date.now();
-      isSkeletonVisible.current = false;
-      setShowSkeleton(false);
-
-      skeletonTimeoutRef.current = setTimeout(() => {
-        isSkeletonVisible.current = true;
-        setShowSkeleton(true);
-      }, 100);
-    } else {
-      if (skeletonTimeoutRef.current) clearTimeout(skeletonTimeoutRef.current);
-
-      if (isSkeletonVisible.current) {
-        const timeElapsed = Date.now() - loadingStartTime.current;
-        const remainingTime = Math.max(0, 300 - timeElapsed);
-        skeletonTimeoutRef.current = setTimeout(() => {
-          isSkeletonVisible.current = false;
-          setShowSkeleton(false);
-        }, remainingTime);
-      } else {
-        setShowSkeleton(false);
-      }
-    }
-
-    return () => {
-      if (skeletonTimeoutRef.current) {
-        clearTimeout(skeletonTimeoutRef.current);
-      }
-    };
-  }, [isLoading]);
+  const showSkeleton = useDelayedSkeleton(isLoading);
 
   const { control, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<TaskFormData>({
     resolver: zodResolver(taskSchema),
@@ -99,17 +65,7 @@ export const TaskFormScreen = () => {
   };
 
   if (showSkeleton) {
-    return (
-      <View className="flex-1 bg-white dark:bg-slate-900 p-4">
-        <View className="mb-6 h-14 bg-slate-200 dark:bg-slate-800 rounded-md animate-pulse" />
-        <View className="mb-6 h-32 bg-slate-200 dark:bg-slate-800 rounded-md animate-pulse" />
-        <View className="mb-8">
-          <View className="mb-2 h-4 w-16 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-          <View className="h-10 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-        </View>
-        <View className="h-12 bg-slate-200 dark:bg-slate-800 rounded-full animate-pulse" />
-      </View>
-    );
+    return <TaskFormSkeleton />;
   }
 
   return (
@@ -171,12 +127,7 @@ export const TaskFormScreen = () => {
             <SegmentedButtons
               value={value}
               onValueChange={onChange}
-              buttons={[
-                { value: TaskStatus.OPEN, label: getStatusText(TaskStatus.OPEN) },
-                { value: TaskStatus.IN_PROGRESS, label: getStatusText(TaskStatus.IN_PROGRESS) },
-                { value: TaskStatus.COMPLETED, label: getStatusText(TaskStatus.COMPLETED) },
-                { value: TaskStatus.ARCHIVED, label: getStatusText(TaskStatus.ARCHIVED) },
-              ]}
+              buttons={TASK_STATUS_OPTIONS}
             />
           )}
         />

@@ -2,24 +2,18 @@ import React, { useState } from 'react';
 import { View, FlatList, RefreshControl, Alert } from 'react-native';
 import { FAB, Searchbar, Text, ActivityIndicator } from 'react-native-paper';
 import { useTasks, useDeleteTask } from '../hooks/useTasks';
+import { useDebounce } from '../hooks/useDebounce';
 import { TaskCard } from '../components/TaskCard';
+import { CustomSearchBar } from '../components/CustomSearchBar';
 import { Plus } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 
 export const TaskListScreen = () => {
   const navigation = useNavigation<any>();
   const [searchQuery, setSearchQuery] = useState('');
-  const [search, setSearch] = useState('');
-  const { data: tasks, isLoading, refetch } = useTasks({ title: search });
+  const debouncedSearch = useDebounce(searchQuery, 300);
+  const { data: tasks, isLoading, refetch } = useTasks({ title: debouncedSearch });
   const deleteTaskMutation = useDeleteTask();
-
-  React.useEffect(() => {
-    const handler = setTimeout(() => {
-      setSearch(searchQuery);
-    }, 300);
-
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
 
   const handleDelete = (id: string) => {
     Alert.alert(
@@ -48,32 +42,11 @@ export const TaskListScreen = () => {
   return (
     <View className="flex-1 bg-slate-50 dark:bg-slate-900">
       <View className="px-4 pt-4 pb-2">
-        <View
-          className="overflow-hidden bg-white dark:bg-slate-800"
-          style={{
-            borderRadius: 12,
-            elevation: 3,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 3,
-          }}
-        >
-          <Searchbar
-            placeholder="Search tasks..."
-            onChangeText={setSearchQuery}
-            value={searchQuery}
-            mode="bar"
-            elevation={0}
-            style={{
-              backgroundColor: 'transparent',
-              height: 48,
-            }}
-            inputStyle={{
-              minHeight: 0,
-            }}
-          />
-        </View>
+        <CustomSearchBar
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search tasks..."
+        />
       </View>
 
       {isLoading ? (
