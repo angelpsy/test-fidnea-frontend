@@ -3,10 +3,22 @@
 Task management mobile application built with React Native (Expo).
 
 ## Tech Stack
--   **Framework**: Expo / React Native
--   **Language**: TypeScript
--   **Validation**: Zod
--   **Styling**: Vanilla CSS / React Native Stylesheet
+- **Framework**: Expo / React Native (SDK 51+)
+- **Language**: TypeScript
+- **State Management**: TanStack Query (React Query)
+- **Form Handling**: React Hook Form + Zod
+- **UI Components**: React Native Paper + NativeWind (Tailwind CSS)
+
+## Environment Variables
+
+This project uses Expo's built-in support for environment variables. 
+
+- Create a `.env` file in the root of the `frontend/` directory (already created).
+- Prefix all variables with `EXPO_PUBLIC_` to make them accessible in the application.
+- Example: `EXPO_PUBLIC_API_URL=http://localhost:3000`
+
+> [!IMPORTANT]
+> Never commit `.env` files to Git. Use `.env.example` as a template for other developers.
 
 ## Getting Started
 
