@@ -1,0 +1,5 @@
+export const RESPONSIVE = {
+  TABLET_MIN_WIDTH: 600,
+  MAX_CONTENT_WIDTH: 992,
+  READABLE_FORM_MAX_WIDTH: 640,
+} as const;

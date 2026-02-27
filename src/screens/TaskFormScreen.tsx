@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { View, ScrollView, Animated } from 'react-native';
+import { View, ScrollView, Animated, useWindowDimensions } from 'react-native';
 import { TextInput, Button, SegmentedButtons, HelperText, Text } from 'react-native-paper';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,6 +11,7 @@ import { TaskFormSkeleton } from '../components/TaskFormSkeleton';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { TASK_STATUS_OPTIONS } from '../utils/taskUtils';
 import { useAuth } from '../context/AuthContext';
+import { RESPONSIVE } from '../constants/responsive';
 
 const taskSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100),
@@ -27,6 +28,8 @@ export const TaskFormScreen = () => {
   const isEditing = !!taskId;
   const { user } = useAuth();
   const canEdit = !!user;
+  const { width } = useWindowDimensions();
+  const isWide = width >= RESPONSIVE.TABLET_MIN_WIDTH;
 
   const { data: initialData, isLoading } = useTask(taskId);
   const createTask = useCreateTask();
@@ -71,83 +74,94 @@ export const TaskFormScreen = () => {
   }
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900 p-4">
-      <View className="mb-6">
-        <Controller
-          control={control}
-          name="title"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <View>
-              <TextInput
-                label="Title"
-                onBlur={onBlur}
-                onChangeText={onChange}
+    <ScrollView
+      className="flex-1 bg-white dark:bg-slate-900"
+      contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+    >
+      <View
+        style={
+          isWide
+            ? { width: '100%', maxWidth: RESPONSIVE.READABLE_FORM_MAX_WIDTH, alignSelf: 'center' }
+            : undefined
+        }
+      >
+        <View className="mb-6">
+          <Controller
+            control={control}
+            name="title"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <View>
+                <TextInput
+                  label="Title"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                  error={!!errors.title}
+                  mode="outlined"
+                  disabled={!canEdit}
+                  className="bg-white dark:bg-slate-800"
+                />
+                <HelperText type="error" visible={!!errors.title}>
+                  {errors.title?.message}
+                </HelperText>
+              </View>
+            )}
+          />
+        </View>
+
+        <View className="mb-6">
+          <Controller
+            control={control}
+            name="description"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <View>
+                <TextInput
+                  label="Description (Optional)"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                  multiline
+                  numberOfLines={4}
+                  error={!!errors.description}
+                  mode="outlined"
+                  disabled={!canEdit}
+                  className="bg-white dark:bg-slate-800"
+                />
+                <HelperText type="error" visible={!!errors.description}>
+                  {errors.description?.message}
+                </HelperText>
+              </View>
+            )}
+          />
+        </View>
+
+        <View className="mb-8">
+          <Text variant="labelLarge" className="mb-2 text-slate-500 dark:text-slate-400">Status</Text>
+          <Controller
+            control={control}
+            name="status"
+            render={({ field: { onChange, value } }) => (
+              <SegmentedButtons
                 value={value}
-                error={!!errors.title}
-                mode="outlined"
-                disabled={!canEdit}
-                className="bg-white dark:bg-slate-800"
+                onValueChange={onChange}
+                buttons={TASK_STATUS_OPTIONS.map(opt => ({ ...opt, disabled: !canEdit }))}
               />
-              <HelperText type="error" visible={!!errors.title}>
-                {errors.title?.message}
-              </HelperText>
-            </View>
-          )}
-        />
-      </View>
+            )}
+          />
+        </View>
 
-      <View className="mb-6">
-        <Controller
-          control={control}
-          name="description"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <View>
-              <TextInput
-                label="Description (Optional)"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                value={value}
-                multiline
-                numberOfLines={4}
-                error={!!errors.description}
-                mode="outlined"
-                disabled={!canEdit}
-                className="bg-white dark:bg-slate-800"
-              />
-              <HelperText type="error" visible={!!errors.description}>
-                {errors.description?.message}
-              </HelperText>
-            </View>
-          )}
-        />
+        {canEdit && (
+          <Button
+            mode="contained"
+            onPress={handleSubmit(onSubmit)}
+            loading={isSubmitting}
+            disabled={isSubmitting}
+            className="py-1 bg-indigo-600"
+          >
+            {isEditing ? 'Update Task' : 'Create Task'}
+          </Button>
+        )}
       </View>
-
-      <View className="mb-8">
-        <Text variant="labelLarge" className="mb-2 text-slate-500 dark:text-slate-400">Status</Text>
-        <Controller
-          control={control}
-          name="status"
-          render={({ field: { onChange, value } }) => (
-            <SegmentedButtons
-              value={value}
-              onValueChange={onChange}
-              buttons={TASK_STATUS_OPTIONS.map(opt => ({ ...opt, disabled: !canEdit }))}
-            />
-          )}
-        />
-      </View>
-
-      {canEdit && (
-        <Button
-          mode="contained"
-          onPress={handleSubmit(onSubmit)}
-          loading={isSubmitting}
-          disabled={isSubmitting}
-          className="py-1 bg-indigo-600"
-        >
-          {isEditing ? 'Update Task' : 'Create Task'}
-        </Button>
-      )}
     </ScrollView>
   );
 };
